@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>Pikachu XSS | JMJ</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="以下是 Pikachu 靶场的 XSS 部分的通关过程。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Pikachu XSS">
+<meta property="og:url" content="https://jmj-xyn.github.io/2026/11/24/ch5-3-pikachu-xss/index.html">
+<meta property="og:site_name" content="JMJ">
+<meta property="og:description" content="以下是 Pikachu 靶场的 XSS 部分的通关过程。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_xss/%E5%8F%8D%E5%B0%84%E5%9E%8B_Get_%E6%B5%8B%E8%AF%95%E7%89%B9%E6%AE%8A%E5%AD%97%E7%AC%A6.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_xss/%E5%8F%8D%E5%B0%84%E5%9E%8B_Get_%E7%89%B9%E6%AE%8A%E5%AD%97%E7%AC%A6%E9%A1%B5%E9%9D%A2%E6%BA%90%E7%A0%81.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_xss/%E5%8F%8D%E5%B0%84%E5%9E%8B_Get_%E6%94%B9%E5%AD%97%E7%AC%A6%E9%99%90%E5%88%B6.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_xss/%E5%8F%8D%E5%B0%84%E5%9E%8B_Get_script_alert.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_xss/%E5%8F%8D%E5%B0%84%E5%9E%8B_POST_%E7%99%BB%E5%BD%95%E9%A1%B5%E9%9D%A2.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_xss/%E5%8F%8D%E5%B0%84%E5%9E%8B_POST_alert.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_xss/%E5%AD%98%E5%82%A8%E5%9E%8B_%E8%BE%93%E5%85%A5payload.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_xss/%E5%AD%98%E5%82%A8%E5%9E%8B_%E6%8F%90%E4%BA%A4%E5%90%8E%E8%A7%A6%E5%8F%91.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_xss/%E5%AD%98%E5%82%A8%E5%9E%8B_%E7%95%99%E8%A8%80%E5%88%97%E8%A1%A8.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_xss/%E5%AD%98%E5%82%A8%E5%9E%8B_%E5%88%B7%E6%96%B0%E5%86%8D%E6%AC%A1%E8%A7%A6%E5%8F%91.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_xss/DOM%E5%9E%8B_alert.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_xss/DOM%E5%9E%8BX_%E5%B8%A6payload%E7%9A%84%E9%A1%B5%E9%9D%A2.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_xss/DOM%E5%9E%8BX_%E7%82%B9%E5%87%BB%E9%93%BE%E6%8E%A5%E8%A7%A6%E5%8F%91.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_xss/%E7%9B%B2%E6%89%93_%E6%8F%90%E4%BA%A4%E7%95%99%E8%A8%80.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_xss/%E7%9B%B2%E6%89%93_%E7%95%99%E8%A8%80%E6%8F%90%E4%BA%A4%E6%88%90%E5%8A%9F.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_xss/%E7%9B%B2%E6%89%93_%E5%90%8E%E5%8F%B0%E8%A7%A6%E5%8F%91.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_xss/%E7%9B%B2%E6%89%93_%E5%90%8E%E5%8F%B0%E7%95%99%E8%A8%80%E5%88%97%E8%A1%A8.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_xss/%E8%BF%87%E6%BB%A4_alert.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_xss/htmlspecialchars_%E8%BE%93%E5%87%BAjavascript%E5%8D%8F%E8%AE%AE.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_xss/htmlspecialchars_alert.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_xss/href%E8%BE%93%E5%87%BA_%E8%BE%93%E5%87%BAjavascript%E5%8D%8F%E8%AE%AE.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_xss/href%E8%BE%93%E5%87%BA_alert.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_xss/js%E8%BE%93%E5%87%BA_alert.png">
+<meta property="article:published_time" content="2026-11-24T12:06:32.000Z">
+<meta property="article:modified_time" content="2026-11-26T10:58:40.869Z">
+<meta property="article:author" content="JMJ">
+<meta property="article:tag" content="XSS">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://jmj-xyn.github.io/ch5_image_xss/%E5%8F%8D%E5%B0%84%E5%9E%8B_Get_%E6%B5%8B%E8%AF%95%E7%89%B9%E6%AE%8A%E5%AD%97%E7%AC%A6.png">
+  
+    <link rel="alternate" href="/atom.xml" title="JMJ" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">JMJ</a>
+      </h1>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS 订阅"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="搜索"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="搜索"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="https://JMJ-xyn.github.io"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-ch5-3-pikachu-xss" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/11/24/ch5-3-pikachu-xss/" class="article-date">
+  <time class="dt-published" datetime="2026-11-24T12:06:32.000Z" itemprop="datePublished">2026-11-24</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      Pikachu XSS
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>以下是 Pikachu 靶场的 XSS 部分的通关过程。</p>
+<span id="more"></span>
+
+<h1 id="实验环境信息"><a href="#实验环境信息" class="headerlink" title="实验环境信息"></a>实验环境信息</h1><ul>
+<li><strong>操作系统</strong>：Windows 11</li>
+<li><strong>靶场环境</strong>：Docker 部署的 Pikachu 容器（映射到本地 <code>http://127.0.0.1:8765</code>）</li>
+<li><strong>浏览器</strong>：Chrome</li>
+</ul>
+<hr>
+<p><em>(以下开始记录通关实战…)</em></p>
+<h1 id="实验过程"><a href="#实验过程" class="headerlink" title="实验过程"></a>实验过程</h1><h2 id="反射型XSS-Get"><a href="#反射型XSS-Get" class="headerlink" title="反射型XSS(Get)"></a>反射型XSS(Get)</h2><p>打开“反射型XSS(Get)”，先输入一串特殊字符，观察页面如何回显。</p>
+<p><img src="/../ch5_image_xss/%E5%8F%8D%E5%B0%84%E5%9E%8B_Get_%E6%B5%8B%E8%AF%95%E7%89%B9%E6%AE%8A%E5%AD%97%E7%AC%A6.png" alt="测试特殊字符"></p>
+<p>提交后查看页面源码，Ctrl+F 查找刚才输入的特殊字符，可以看到输入被原样拼进了 HTML。</p>
+<p><img src="/../ch5_image_xss/%E5%8F%8D%E5%B0%84%E5%9E%8B_Get_%E7%89%B9%E6%AE%8A%E5%AD%97%E7%AC%A6%E9%A1%B5%E9%9D%A2%E6%BA%90%E7%A0%81.png" alt="页面源码"></p>
+<p>在输入框尝试输入 <code>&lt;script&gt;alert(&#39;666&#39;)&lt;/script&gt;</code>，发现输入框有长度限制。F12 把 <code>maxlength</code> 改大，再重新输入完整 payload。</p>
+<p><img src="/../ch5_image_xss/%E5%8F%8D%E5%B0%84%E5%9E%8B_Get_%E6%94%B9%E5%AD%97%E7%AC%A6%E9%99%90%E5%88%B6.png" alt="改字符限制"></p>
+<p>提交后脚本被执行，弹出 <code>666</code>。</p>
+<p><img src="/../ch5_image_xss/%E5%8F%8D%E5%B0%84%E5%9E%8B_Get_script_alert.png" alt="输入JS代码并提交"></p>
+<p>反射型 XSS 的 payload 会出现在 URL 里，需要诱导受害者点击构造好的链接才能触发。</p>
+<h2 id="反射型XSS-POST"><a href="#反射型XSS-POST" class="headerlink" title="反射型XSS(POST)"></a>反射型XSS(POST)</h2><p>这一关需要先登录，登录地址是 <code>/vul/xss/xsspost/post_login.php</code>，账号 <code>admin</code>，密码 <code>123456</code>。</p>
+<p><img src="/../ch5_image_xss/%E5%8F%8D%E5%B0%84%E5%9E%8B_POST_%E7%99%BB%E5%BD%95%E9%A1%B5%E9%9D%A2.png" alt="反射型POST登录页面"></p>
+<p>登录后在留言框输入 <code>&lt;script&gt;alert(&#39;post&#39;)&lt;/script&gt;</code> 并提交。</p>
+<p><img src="/../ch5_image_xss/%E5%8F%8D%E5%B0%84%E5%9E%8B_POST_alert.png" alt="反射型POST弹窗"></p>
+<p>POST 型只是把参数从 URL 换到了请求体里，服务端同样没有做输出编码。实际利用时需要构造一个自动提交的表单，把 payload  POST 给目标页面。</p>
+<h2 id="存储型XSS"><a href="#存储型XSS" class="headerlink" title="存储型XSS"></a>存储型XSS</h2><p>打开“存储型XSS”，在留言框输入 <code>&lt;script&gt;alert(&#39;stored&#39;)&lt;/script&gt;</code>。</p>
+<p><img src="/../ch5_image_xss/%E5%AD%98%E5%82%A8%E5%9E%8B_%E8%BE%93%E5%85%A5payload.png" alt="存储型输入payload"></p>
+<p>点击 submit 后，页面立即弹窗。</p>
+<p><img src="/../ch5_image_xss/%E5%AD%98%E5%82%A8%E5%9E%8B_%E6%8F%90%E4%BA%A4%E5%90%8E%E8%A7%A6%E5%8F%91.png" alt="存储型提交后触发"></p>
+<p>关掉弹窗，可以看到留言列表里多了一条记录。</p>
+<p><img src="/../ch5_image_xss/%E5%AD%98%E5%82%A8%E5%9E%8B_%E7%95%99%E8%A8%80%E5%88%97%E8%A1%A8.png" alt="存储型留言列表"></p>
+<p>刷新页面，脚本会再次执行。</p>
+<p><img src="/../ch5_image_xss/%E5%AD%98%E5%82%A8%E5%9E%8B_%E5%88%B7%E6%96%B0%E5%86%8D%E6%AC%A1%E8%A7%A6%E5%8F%91.png" alt="存储型刷新再次触发"></p>
+<p>存储型 XSS 的 payload 被写进了数据库，任何访问这个页面的用户都会中招，危害比反射型更大。</p>
+<h2 id="DOM型XSS"><a href="#DOM型XSS" class="headerlink" title="DOM型XSS"></a>DOM型XSS</h2><p>打开“DOM型XSS”，输入 <code>&#39;&gt;&lt;img src=x onerror=alert(&#39;dom&#39;)&gt;</code>，然后点击“click me”。</p>
+<p><img src="/../ch5_image_xss/DOM%E5%9E%8B_alert.png" alt="DOM型弹窗"></p>
+<p>页面里的 JavaScript 把用户输入直接赋给了 <code>innerHTML</code>，浏览器把这段字符串当成 HTML 解析，<code>onerror</code> 随之执行。服务端完全没有参与，所以抓包看不到 payload。</p>
+<h2 id="DOM型XSS-X"><a href="#DOM型XSS-X" class="headerlink" title="DOM型XSS-X"></a>DOM型XSS-X</h2><p>这一关从 URL 的 <code>text</code> 参数取值，经过 <code>decodeURIComponent</code> 后写入 <code>innerHTML</code>。构造 URL：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">http://127.0.0.1:8765/vul/xss/xss_dom_x.php?text=%27%3E%3Cimg%20src%3Dx%20onerror%3Dalert(%27domx%27)%3E</span><br></pre></td></tr></table></figure>
+
+<p>页面会显示一个“请说出你的伤心往事”的链接。</p>
+<p><img src="/../ch5_image_xss/DOM%E5%9E%8BX_%E5%B8%A6payload%E7%9A%84%E9%A1%B5%E9%9D%A2.png" alt="DOM型X带payload的页面"></p>
+<p>点击链接后触发弹窗。</p>
+<p><img src="/../ch5_image_xss/DOM%E5%9E%8BX_%E7%82%B9%E5%87%BB%E9%93%BE%E6%8E%A5%E8%A7%A6%E5%8F%91.png" alt="DOM型X点击链接触发"></p>
+<p>和上一关的区别是 payload 放在 URL 参数里，页面加载后由前端代码拼接进 DOM。</p>
+<h2 id="XSS之盲打"><a href="#XSS之盲打" class="headerlink" title="XSS之盲打"></a>XSS之盲打</h2><p>打开“XSS之盲打”，在留言内容里填入 <code>&lt;script&gt;alert(&#39;blind&#39;)&lt;/script&gt;</code>，姓名填 <code>test</code>，提交。</p>
+<p><img src="/../ch5_image_xss/%E7%9B%B2%E6%89%93_%E6%8F%90%E4%BA%A4%E7%95%99%E8%A8%80.png" alt="盲打提交留言"></p>
+<p>提交后页面提示留言成功，但当前页面不会触发，因为这段内容要在后台页面才会被渲染。</p>
+<p><img src="/../ch5_image_xss/%E7%9B%B2%E6%89%93_%E7%95%99%E8%A8%80%E6%8F%90%E4%BA%A4%E6%88%90%E5%8A%9F.png" alt="盲打留言提交成功"></p>
+<p>用管理员账号登录后台：<code>/vul/xss/xssblind/admin_login.php</code>，账号 <code>admin</code>，密码 <code>123456</code>。进入后台留言列表的瞬间脚本执行。</p>
+<p><img src="/../ch5_image_xss/%E7%9B%B2%E6%89%93_%E5%90%8E%E5%8F%B0%E8%A7%A6%E5%8F%91.png" alt="盲打后台触发"></p>
+<p>后台列表里能看到这条留言，内容列是空的，因为 <code>&lt;script&gt;</code> 标签本身不显示文本。</p>
+<p><img src="/../ch5_image_xss/%E7%9B%B2%E6%89%93_%E5%90%8E%E5%8F%B0%E7%95%99%E8%A8%80%E5%88%97%E8%A1%A8.png" alt="盲打后台留言列表"></p>
+<p>盲打 XSS 的特点是攻击者看不到执行结果，payload 在管理员或其他后台用户的浏览器里触发，适合配合打 cookie、钓鱼等操作。</p>
+<h2 id="XSS之过滤"><a href="#XSS之过滤" class="headerlink" title="XSS之过滤"></a>XSS之过滤</h2><p>这一关用正则过滤 <code>&lt;script&gt;</code>，但只过滤了这一种标签。输入：</p>
+<figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">img</span> <span class="attr">src</span>=<span class="string">x</span> <span class="attr">onerror</span>=<span class="string">alert(</span>&#x27;<span class="attr">filter</span>&#x27;)&gt;</span></span><br></pre></td></tr></table></figure>
+
+<p><img src="/../ch5_image_xss/%E8%BF%87%E6%BB%A4_alert.png" alt="过滤绕过弹窗"></p>
+<p><code>onerror</code> 在图片加载失败时执行，成功绕过黑名单。黑名单过滤通常很难覆盖所有标签和事件属性，应该改用白名单加输出编码。</p>
+<h2 id="XSS之htmlspecialchars"><a href="#XSS之htmlspecialchars" class="headerlink" title="XSS之htmlspecialchars"></a>XSS之htmlspecialchars</h2><p>页面用 <code>htmlspecialchars()</code> 处理输入，然后输出到 <code>&lt;a href=&#39;...&#39;&gt;</code> 里。输入：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">javascript:alert(1)</span><br></pre></td></tr></table></figure>
+
+<p>提交后页面生成一个链接。</p>
+<p><img src="/../ch5_image_xss/htmlspecialchars_%E8%BE%93%E5%87%BAjavascript%E5%8D%8F%E8%AE%AE.png" alt="htmlspecialchars输出javascript协议"></p>
+<p>点击链接触发弹窗。</p>
+<p><img src="/../ch5_image_xss/htmlspecialchars_alert.png" alt="htmlspecialchars弹窗"></p>
+<p><code>htmlspecialchars()</code> 默认使用 <code>ENT_COMPAT</code>，只转义双引号，不转义单引号。这里的 <code>href</code> 用单引号包裹，单引号会截断属性；更重要的是，<code>javascript:</code> 协议本身没有被检查，即使用 <code>ENT_QUOTES</code> 也无法阻止点击执行。</p>
+<h2 id="XSS之href输出"><a href="#XSS之href输出" class="headerlink" title="XSS之href输出"></a>XSS之href输出</h2><p>这一关用了 <code>htmlspecialchars(..., ENT_QUOTES)</code>，单双引号都被转义，但输入仍然被放进了 <code>href</code>。</p>
+<p><img src="/../ch5_image_xss/href%E8%BE%93%E5%87%BA_%E8%BE%93%E5%87%BAjavascript%E5%8D%8F%E8%AE%AE.png" alt="href输出javascript协议"></p>
+<p>输入 <code>javascript:alert(1)</code>，点击链接后弹窗。</p>
+<p><img src="/../ch5_image_xss/href%E8%BE%93%E5%87%BA_alert.png" alt="href输出弹窗"></p>
+<p>输出编码只能保证字符串不破坏 HTML 结构，不能保证 URL 协议安全。对 URL 输出还需要限制协议，比如只允许 <code>http</code>、<code>https</code>。</p>
+<h2 id="XSS之js输出"><a href="#XSS之js输出" class="headerlink" title="XSS之js输出"></a>XSS之js输出</h2><p>这一关把输入拼进了 JavaScript 字符串：</p>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> ms = <span class="string">&#x27;&lt;?php echo $jsvar;?&gt;&#x27;</span>;</span><br></pre></td></tr></table></figure>
+
+<p>输入 <code>&#39;;alert(&#39;js&#39;)//</code>，闭合前面的单引号，执行 <code>alert</code>，再用 <code>//</code> 注释掉后面的内容。</p>
+<p><img src="/../ch5_image_xss/js%E8%BE%93%E5%87%BA_alert.png" alt="js输出弹窗"></p>
+<p>输出到 JavaScript 上下文时，HTML 实体编码是无效的，应该用 <code>json_encode()</code> 或对应的 JS 转义函数处理。</p>
+<h2 id="防御建议"><a href="#防御建议" class="headerlink" title="防御建议"></a>防御建议</h2><ul>
+<li>输出到 HTML 用 <code>htmlspecialchars($s, ENT_QUOTES, &#39;UTF-8&#39;)</code>，输出到 JS 用 <code>json_encode()</code>，输出到 URL 做协议白名单。</li>
+<li>不要用黑名单过滤标签，尽量使用白名单和上下文相关的编码。</li>
+<li>前端避免把不可信数据直接赋给 <code>innerHTML</code>，优先用 <code>textContent</code>。</li>
+<li>设置 <code>Content-Security-Policy</code>，并给敏感 Cookie 加 <code>HttpOnly</code>，降低 XSS 成功后的危害。</li>
+</ul>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://jmj-xyn.github.io/2026/11/24/ch5-3-pikachu-xss/" data-id="cuidGqAP_JJhKaNGiT0F6igVB" data-title="Pikachu XSS" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/XSS/" rel="tag">XSS</a></li></ul>
+
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+    <a href="/2026/11/26/ch5-4-pikachu-csrf/" id="article-nav-newer" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">前一篇</strong>
+      <div class="article-nav-title">
+        
+          Pikachu CSRF
+        
+      </div>
+    </a>
+  
+  
+    <a href="/2026/11/09/ch5-2-pikachu-%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">后一篇</strong>
+      <div class="article-nav-title">Pikachu 暴力破解</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/CSRF/" rel="tag">CSRF</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/RCE/" rel="tag">RCE</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/SQL%E6%B3%A8%E5%85%A5/" rel="tag">SQL注入</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/XSS/" rel="tag">XSS</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%96%87%E4%BB%B6%E5%8C%85%E5%90%AB/" rel="tag">文件包含</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签云</h3>
+    <div class="widget tagcloud">
+      <a href="/tags/CSRF/" style="font-size: 10px;">CSRF</a> <a href="/tags/RCE/" style="font-size: 10px;">RCE</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 10px;">SQL注入</a> <a href="/tags/XSS/" style="font-size: 10px;">XSS</a> <a href="/tags/%E6%96%87%E4%BB%B6%E5%8C%85%E5%90%AB/" style="font-size: 10px;">文件包含</a>
+    </div>
+  </div>
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">归档</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">十二月 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/11/">十一月 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/10/">十月 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">最新文章</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/12/02/ch5-7-pikachu-file-inclusion/">Pikachu File Inclusion</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/02/ch5-6-pikachu-rce/">Pikachu RCE</a>
+          </li>
+        
+          <li>
+            <a href="/2026/11/26/ch5-5-pikachu-sqli/">Pikachu SQL-Inject</a>
+          </li>
+        
+          <li>
+            <a href="/2026/11/26/ch5-4-pikachu-csrf/">Pikachu CSRF</a>
+          </li>
+        
+          <li>
+            <a href="/2026/11/24/ch5-3-pikachu-xss/">Pikachu XSS</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 JMJ<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>Pikachu RCE | JMJ</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="以下是 Pikachu 靶场的 RCE 部分的通关过程。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Pikachu RCE">
+<meta property="og:url" content="https://jmj-xyn.github.io/2026/12/02/ch5-6-pikachu-rce/index.html">
+<meta property="og:site_name" content="JMJ">
+<meta property="og:description" content="以下是 Pikachu 靶场的 RCE 部分的通关过程。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_src_pikachu_rce/RCE_ping_%E6%AD%A3%E5%B8%B8%E9%A1%B5%E9%9D%A2.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_src_pikachu_rce/RCE_ping_%E5%91%BD%E4%BB%A4%E6%89%A7%E8%A1%8C.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_src_pikachu_rce/RCE_eval_%E6%AD%A3%E5%B8%B8%E9%A1%B5%E9%9D%A2.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_src_pikachu_rce/RCE_eval_%E5%91%BD%E4%BB%A4%E6%89%A7%E8%A1%8C.png">
+<meta property="article:published_time" content="2026-12-02T12:10:00.000Z">
+<meta property="article:modified_time" content="2026-12-02T12:04:53.260Z">
+<meta property="article:author" content="JMJ">
+<meta property="article:tag" content="RCE">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://jmj-xyn.github.io/ch5_image_src_pikachu_rce/RCE_ping_%E6%AD%A3%E5%B8%B8%E9%A1%B5%E9%9D%A2.png">
+  
+    <link rel="alternate" href="/atom.xml" title="JMJ" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">JMJ</a>
+      </h1>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS 订阅"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="搜索"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="搜索"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="https://JMJ-xyn.github.io"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-ch5-6-pikachu-rce" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/02/ch5-6-pikachu-rce/" class="article-date">
+  <time class="dt-published" datetime="2026-12-02T12:10:00.000Z" itemprop="datePublished">2026-12-02</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      Pikachu RCE
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>以下是 Pikachu 靶场的 RCE 部分的通关过程。</p>
+<span id="more"></span>
+
+<h1 id="实验环境信息"><a href="#实验环境信息" class="headerlink" title="实验环境信息"></a>实验环境信息</h1><ul>
+<li><strong>操作系统</strong>：Windows 11</li>
+<li><strong>靶场环境</strong>：Docker 部署的 Pikachu 容器（映射到本地 <code>http://127.0.0.1:8765</code>）</li>
+<li><strong>浏览器</strong>：Chrome</li>
+<li><strong>容器系统</strong>：Linux，Web 服务用户为 <code>www-data</code></li>
+</ul>
+<hr>
+<p><em>(以下开始记录通关实战…)</em></p>
+<h1 id="实验过程"><a href="#实验过程" class="headerlink" title="实验过程"></a>实验过程</h1><h2 id="exec-“ping”"><a href="#exec-“ping”" class="headerlink" title="exec “ping”"></a>exec “ping”</h2><p>打开“exec “ping””，页面要求输入一个 IP 地址，正常输入 <code>127.0.0.1</code> 会执行 ping 命令。</p>
+<p><img src="/../ch5_image_src_pikachu_rce/RCE_ping_%E6%AD%A3%E5%B8%B8%E9%A1%B5%E9%9D%A2.png" alt="RCE ping 正常页面"></p>
+<p>查看源码，后端直接把输入拼进了 <code>shell_exec</code>：</p>
+<figure class="highlight php"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="variable">$ip</span> = <span class="variable">$_POST</span>[<span class="string">&#x27;ipaddress&#x27;</span>];</span><br><span class="line"><span class="variable">$result</span> .= <span class="title function_ invoke__">shell_exec</span>(<span class="string">&#x27;ping -c 4 &#x27;</span> . <span class="variable">$ip</span>);</span><br></pre></td></tr></table></figure>
+
+<p>没有任何过滤，可以用 <code>;</code> 在 ping 命令后面再执行一条命令。输入：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">127.0.0.1; echo PWNED; id; uname -a</span><br></pre></td></tr></table></figure>
+
+<p>提交后页面回显了 <code>PWNED</code>、当前用户 <code>www-data</code> 和系统信息。</p>
+<p><img src="/../ch5_image_src_pikachu_rce/RCE_ping_%E5%91%BD%E4%BB%A4%E6%89%A7%E8%A1%8C.png" alt="RCE ping 命令执行"></p>
+<p>除了 <code>;</code>，Linux 下还可以用 <code>|</code>、<code>||</code>、<code>&amp;&amp;</code>、<code>&amp;</code> 等符号拼接命令；Windows 下常见的是 <code>&amp;</code>、<code>|</code>、<code>||</code>。这一关的本质是“命令注入”，用户输入最终被当成 shell 命令的一部分执行。</p>
+<h2 id="exec-“eval”"><a href="#exec-“eval”" class="headerlink" title="exec “eval”"></a>exec “eval”</h2><p>“exec “eval””页面接收一个字符串，后端直接调用 <code>eval()</code>：</p>
+<figure class="highlight php"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (@!<span class="keyword">eval</span>(<span class="variable">$_POST</span>[<span class="string">&#x27;txt&#x27;</span>])) &#123;</span><br><span class="line">    <span class="variable">$html</span> .= <span class="string">&quot;&lt;p&gt;你喜欢的字符还挺奇怪的!&lt;/p&gt;&quot;</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><img src="/../ch5_image_src_pikachu_rce/RCE_eval_%E6%AD%A3%E5%B8%B8%E9%A1%B5%E9%9D%A2.png" alt="RCE eval 正常页面"></p>
+<p><code>eval()</code> 会把输入当成 PHP 代码执行。输入：</p>
+<figure class="highlight php"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="title function_ invoke__">system</span>(<span class="string">&#x27;id&#x27;</span>);</span><br></pre></td></tr></table></figure>
+
+<p>提交后页面顶部输出了命令执行结果。</p>
+<p><img src="/../ch5_image_src_pikachu_rce/RCE_eval_%E5%91%BD%E4%BB%A4%E6%89%A7%E8%A1%8C.png" alt="RCE eval 命令执行"></p>
+<p>页面下方仍然显示“你喜欢的字符还挺奇怪的!”，是因为 <code>eval()</code> 执行成功时返回 <code>null</code>，<code>!eval()</code> 为真，程序就打印了这句话。这并不影响代码已经被执行，反而说明 <code>eval()</code> 的返回值不能用来判断执行是否成功。</p>
+<p><code>eval()</code> 是语言构造而不是普通函数，<code>disable_functions</code> 也禁不掉它。只要用户能控制 <code>eval()</code> 的参数，基本等同于拿到了 Web 进程的执行权限。</p>
+<h2 id="防御建议"><a href="#防御建议" class="headerlink" title="防御建议"></a>防御建议</h2><ul>
+<li>不要用 <code>shell_exec</code>、<code>system</code>、<code>exec</code>、<code>passthru</code> 这类函数执行拼接了用户输入的命令。</li>
+<li>如果必须调用外部命令，使用参数数组形式，配合 <code>escapeshellarg()</code> &#x2F; <code>escapeshellcmd()</code>，并且对参数做白名单校验，比如只允许合法 IP。</li>
+<li>绝对不要对用户输入使用 <code>eval()</code>；需要动态执行逻辑时，用白名单映射或安全的表达式解析器。</li>
+<li>Web 进程使用低权限账号运行，限制可执行命令和可访问目录，降低命令执行后的影响。</li>
+</ul>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://jmj-xyn.github.io/2026/12/02/ch5-6-pikachu-rce/" data-id="cuidqSwbvvtdL_KjvGUF2zDQP" data-title="Pikachu RCE" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/RCE/" rel="tag">RCE</a></li></ul>
+
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+    <a href="/2026/12/02/ch5-7-pikachu-file-inclusion/" id="article-nav-newer" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">前一篇</strong>
+      <div class="article-nav-title">
+        
+          Pikachu File Inclusion
+        
+      </div>
+    </a>
+  
+  
+    <a href="/2026/11/26/ch5-5-pikachu-sqli/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">后一篇</strong>
+      <div class="article-nav-title">Pikachu SQL-Inject</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/CSRF/" rel="tag">CSRF</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/RCE/" rel="tag">RCE</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/SQL%E6%B3%A8%E5%85%A5/" rel="tag">SQL注入</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/XSS/" rel="tag">XSS</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%96%87%E4%BB%B6%E5%8C%85%E5%90%AB/" rel="tag">文件包含</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签云</h3>
+    <div class="widget tagcloud">
+      <a href="/tags/CSRF/" style="font-size: 10px;">CSRF</a> <a href="/tags/RCE/" style="font-size: 10px;">RCE</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 10px;">SQL注入</a> <a href="/tags/XSS/" style="font-size: 10px;">XSS</a> <a href="/tags/%E6%96%87%E4%BB%B6%E5%8C%85%E5%90%AB/" style="font-size: 10px;">文件包含</a>
+    </div>
+  </div>
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">归档</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">十二月 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/11/">十一月 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/10/">十月 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">最新文章</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/12/02/ch5-7-pikachu-file-inclusion/">Pikachu File Inclusion</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/02/ch5-6-pikachu-rce/">Pikachu RCE</a>
+          </li>
+        
+          <li>
+            <a href="/2026/11/26/ch5-5-pikachu-sqli/">Pikachu SQL-Inject</a>
+          </li>
+        
+          <li>
+            <a href="/2026/11/26/ch5-4-pikachu-csrf/">Pikachu CSRF</a>
+          </li>
+        
+          <li>
+            <a href="/2026/11/24/ch5-3-pikachu-xss/">Pikachu XSS</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 JMJ<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>

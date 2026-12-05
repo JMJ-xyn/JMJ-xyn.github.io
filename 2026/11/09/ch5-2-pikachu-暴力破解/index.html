@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>Pikachu 暴力破解 | JMJ</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="以下是Pikachu靶场的暴力破解部分的通关过程:">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Pikachu 暴力破解">
+<meta property="og:url" content="https://jmj-xyn.github.io/2026/11/09/ch5-2-pikachu-%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3/index.html">
+<meta property="og:site_name" content="JMJ">
+<meta property="og:description" content="以下是Pikachu靶场的暴力破解部分的通关过程:">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_src_pikachu_brute_force_attack/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3-%E5%9F%BA%E4%BA%8E%E8%A1%A8%E5%8D%95-%E6%89%93%E5%BC%80%E5%85%B3%E5%8D%A1.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_src_pikachu_brute_force_attack/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3-%E5%9F%BA%E4%BA%8E%E8%A1%A8%E5%8D%95-%E6%96%B9%E6%B3%95%E4%B8%80%E7%BB%93%E6%9E%9C.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_src_pikachu_brute_force_attack/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3_on_server_steps.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_src_pikachu_brute_force_attack/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3_on_server_reslut.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_src_pikachu_brute_force_attack/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3_on_client_%E6%9F%A5%E7%9C%8B%E6%BA%90%E7%A0%81.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_src_pikachu_brute_force_attack/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3_on_client_go_to_Repeater.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_src_pikachu_brute_force_attack/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3_on_client_try_any_vcode.png">
+<meta property="og:image" content="https://jmj-xyn.github.io/ch5_image_src_pikachu_brute_force_attack/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3_on_client_attack_result.png">
+<meta property="article:published_time" content="2026-11-09T02:55:04.000Z">
+<meta property="article:modified_time" content="2026-11-24T14:35:40.320Z">
+<meta property="article:author" content="JMJ">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://jmj-xyn.github.io/ch5_image_src_pikachu_brute_force_attack/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3-%E5%9F%BA%E4%BA%8E%E8%A1%A8%E5%8D%95-%E6%89%93%E5%BC%80%E5%85%B3%E5%8D%A1.png">
+  
+    <link rel="alternate" href="/atom.xml" title="JMJ" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">JMJ</a>
+      </h1>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS 订阅"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="搜索"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="搜索"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="https://JMJ-xyn.github.io"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-ch5-2-pikachu-暴力破解" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/11/09/ch5-2-pikachu-%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3/" class="article-date">
+  <time class="dt-published" datetime="2026-11-09T02:55:04.000Z" itemprop="datePublished">2026-11-09</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      Pikachu 暴力破解
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>以下是Pikachu靶场的暴力破解部分的通关过程:</p>
+<span id="more"></span>
+
+<h1 id="实验环境信息"><a href="#实验环境信息" class="headerlink" title="实验环境信息"></a>实验环境信息</h1><ul>
+<li><strong>操作系统</strong>：Windows 11</li>
+<li><strong>靶场环境</strong>：Docker 部署的 Pikachu 容器（映射到本地 <code>http://127.0.0.1:8765</code>）</li>
+</ul>
+<hr>
+<p><em>(以下开始记录通关实战…)</em></p>
+<h1 id="实验过程"><a href="#实验过程" class="headerlink" title="实验过程"></a>实验过程</h1><h2 id="1-基于表单的暴力破解"><a href="#1-基于表单的暴力破解" class="headerlink" title="1.基于表单的暴力破解"></a>1.基于表单的暴力破解</h2><p><img src="/../ch5_image_src_pikachu_brute_force_attack/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3-%E5%9F%BA%E4%BA%8E%E8%A1%A8%E5%8D%95-%E6%89%93%E5%BC%80%E5%85%B3%E5%8D%A1.png" alt="打开对应关卡"></p>
+<p>Pikachu 靶场是专门为初学者设计的，它的数据库里默认写的都是极其简单的弱口令。不需要任何工具，直接手动试就能过。<br>尝试以下常见的用户名和密码组合:<br>用户名：admin，密码：123456<br>用户名：admin，密码：password<br>用户名：test，密码：123456<br>用户名：pikachu，密码：000000<br>逐一尝试，发现用户名:admin,密码:123456是正确答案<br><img src="/../ch5_image_src_pikachu_brute_force_attack/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3-%E5%9F%BA%E4%BA%8E%E8%A1%A8%E5%8D%95-%E6%96%B9%E6%B3%95%E4%B8%80%E7%BB%93%E6%9E%9C.png" alt="结果"></p>
+<h2 id="2-验证码绕过-on-server"><a href="#2-验证码绕过-on-server" class="headerlink" title="2.验证码绕过(on server)"></a>2.验证码绕过(on server)</h2><p><img src="/../ch5_image_src_pikachu_brute_force_attack/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3_on_server_steps.png" alt="步骤"><br><img src="/../ch5_image_src_pikachu_brute_force_attack/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3_on_server_reslut.png" alt="结果"></p>
+<h2 id="3-验证码绕过-on-client"><a href="#3-验证码绕过-on-client" class="headerlink" title="3.验证码绕过(on client)"></a>3.验证码绕过(on client)</h2><p>测试登录界面，发现不输入验证码和输入错误的验证码的情况下会提示需要验证码和验证码错误<br>随便输入一个用户名和密码，输入正确的验证码，发现返回了”username or password is not exists～”<br>接下来可以查看界面源码</p>
+<p><img src="/../ch5_image_src_pikachu_brute_force_attack/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3_on_client_%E6%9F%A5%E7%9C%8B%E6%BA%90%E7%A0%81.png" alt="查看页面源码"></p>
+<p>发现验证码是在前端输出并验证的，并不是由网页后端生成并验证的<br>接下来输入任意用户名和密码，以及正确的验证码，在Burp Suite中抓包，送到Repeater</p>
+<p><img src="/../ch5_image_src_pikachu_brute_force_attack/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3_on_client_go_to_Repeater.png" alt="Repeater"></p>
+<p>在Repeater中尝试任意验证码，发现均返回”username or password is not exists～”，并没有在后端验证验证码。</p>
+<p><img src="/../ch5_image_src_pikachu_brute_force_attack/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3_on_client_try_any_vcode.png"></p>
+<p>接下来把刚才发送到Repeater的数据包发送到Inturder，开始暴力破解，验证码随意。</p>
+<p><img src="/../ch5_image_src_pikachu_brute_force_attack/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3_on_client_attack_result.png" alt="Attack Result"></p>
+<p>获得可能的账号和密码 —&gt; (admin:123456)</p>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://jmj-xyn.github.io/2026/11/09/ch5-2-pikachu-%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3/" data-id="cuidV4diIbdC6jQ8i1YU0A9_a" data-title="Pikachu 暴力破解" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+    <a href="/2026/11/24/ch5-3-pikachu-xss/" id="article-nav-newer" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">前一篇</strong>
+      <div class="article-nav-title">
+        
+          Pikachu XSS
+        
+      </div>
+    </a>
+  
+  
+    <a href="/2026/11/08/ch5-1-Vulnerability-Scanning/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">后一篇</strong>
+      <div class="article-nav-title">Vulnerability Scanning</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/CSRF/" rel="tag">CSRF</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/RCE/" rel="tag">RCE</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/SQL%E6%B3%A8%E5%85%A5/" rel="tag">SQL注入</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/XSS/" rel="tag">XSS</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%96%87%E4%BB%B6%E5%8C%85%E5%90%AB/" rel="tag">文件包含</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签云</h3>
+    <div class="widget tagcloud">
+      <a href="/tags/CSRF/" style="font-size: 10px;">CSRF</a> <a href="/tags/RCE/" style="font-size: 10px;">RCE</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 10px;">SQL注入</a> <a href="/tags/XSS/" style="font-size: 10px;">XSS</a> <a href="/tags/%E6%96%87%E4%BB%B6%E5%8C%85%E5%90%AB/" style="font-size: 10px;">文件包含</a>
+    </div>
+  </div>
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">归档</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">十二月 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/11/">十一月 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/10/">十月 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">最新文章</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/12/02/ch5-7-pikachu-file-inclusion/">Pikachu File Inclusion</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/02/ch5-6-pikachu-rce/">Pikachu RCE</a>
+          </li>
+        
+          <li>
+            <a href="/2026/11/26/ch5-5-pikachu-sqli/">Pikachu SQL-Inject</a>
+          </li>
+        
+          <li>
+            <a href="/2026/11/26/ch5-4-pikachu-csrf/">Pikachu CSRF</a>
+          </li>
+        
+          <li>
+            <a href="/2026/11/24/ch5-3-pikachu-xss/">Pikachu XSS</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 JMJ<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>
